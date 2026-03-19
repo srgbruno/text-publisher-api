@@ -1,0 +1,3 @@
+export const USER_REPOSITORY_TOKEN = Symbol('USER_REPOSITORY');
+export const PASSWORD_HASHER_TOKEN = Symbol('PASSWORD_HASHER');
+
