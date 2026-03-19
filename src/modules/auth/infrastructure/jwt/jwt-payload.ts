@@ -3,3 +3,9 @@ export type JwtPayload = {
   email: string;
 };
 
+export type JwtAuthenticatedUser = {
+  id: string;
+  email: string;
+  createdAt: Date;
+};
+

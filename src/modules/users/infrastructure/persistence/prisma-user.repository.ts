@@ -16,6 +16,15 @@ export class PrismaUserRepository implements UserRepository {
     return new User(row.id, row.email, row.passwordHash, row.createdAt);
   }
 
+  async findById(id: string): Promise<User | null> {
+    const row = await this.prisma.client.user.findUnique({
+      where: { id },
+    });
+
+    if (!row) return null;
+    return new User(row.id, row.email, row.passwordHash, row.createdAt);
+  }
+
   async create(params: { email: string; passwordHash: string }): Promise<User> {
     const row = await this.prisma.client.user.create({
       data: {
