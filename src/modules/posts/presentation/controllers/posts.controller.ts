@@ -13,6 +13,7 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { JwtAuthGuard } from "../../../../common/guards/jwt-auth.guard";
 import { OptionalJwtAuthGuard } from "../../../../common/guards/optional-jwt-auth.guard";
 import { CurrentUser } from "../../../../common/decorators/current-user.decorator";
@@ -34,6 +35,7 @@ import { DeletePostUseCase } from "../../application/use-cases/delete-post.useca
 import { PostNotFoundError } from "../../application/errors/post-not-found.error";
 import { PostInvalidStatusTransitionError } from "../../application/errors/post-invalid-status-transition.error";
 
+@ApiTags("Posts")
 @Controller("posts")
 export class PostsController {
   constructor(
@@ -49,6 +51,11 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a new post' })
+  @ApiResponse({ status: 201, description: 'Post created successfully', type: PostResponseDto })
+  @ApiResponse({ status: 400, description: 'Validation error' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async create(
     @CurrentUser("id") userId: string,
     @Body() dto: CreatePostDto,
@@ -62,6 +69,8 @@ export class PostsController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'List all published posts' })
+  @ApiResponse({ status: 200, description: 'Paginated list of published posts', type: PaginatedPostsResponseDto })
   async listPublished(
     @Query() query: PaginatedPostsQueryDto,
   ): Promise<PaginatedPostsResponseDto> {
@@ -74,6 +83,10 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Get("me")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'List all posts belonging to the authenticated user' })
+  @ApiResponse({ status: 200, description: 'Paginated list of the user\'s posts', type: PaginatedPostsResponseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async listMyPosts(
     @CurrentUser("id") userId: string,
     @Query() query: PaginatedPostsQueryDto,
@@ -88,6 +101,10 @@ export class PostsController {
 
   @UseGuards(OptionalJwtAuthGuard)
   @Get(":id")
+  @ApiOperation({ summary: 'Get a single post by ID (owners can also retrieve their own drafts)' })
+  @ApiParam({ name: 'id', description: 'Post ID' })
+  @ApiResponse({ status: 200, description: 'Post found', type: PostResponseDto })
+  @ApiResponse({ status: 404, description: 'Post not found' })
   async getOne(
     @Param("id") id: string,
     @CurrentUser("id") userId: string | undefined,
@@ -107,6 +124,14 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Patch(":id")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update the content of a draft post' })
+  @ApiParam({ name: 'id', description: 'Post ID' })
+  @ApiResponse({ status: 200, description: 'Post updated successfully', type: PostResponseDto })
+  @ApiResponse({ status: 400, description: 'Validation error' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Post not found' })
+  @ApiResponse({ status: 409, description: 'Post cannot be edited in its current status' })
   async update(
     @Param("id") id: string,
     @CurrentUser("id") userId: string,
@@ -130,6 +155,13 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Patch(":id/publish")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Publish a draft post' })
+  @ApiParam({ name: 'id', description: 'Post ID' })
+  @ApiResponse({ status: 200, description: 'Post published successfully', type: PostResponseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Post not found' })
+  @ApiResponse({ status: 409, description: 'Post cannot be published from its current status' })
   async publish(
     @Param("id") id: string,
     @CurrentUser("id") userId: string,
@@ -151,6 +183,13 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Patch(":id/archive")
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Archive a published post' })
+  @ApiParam({ name: 'id', description: 'Post ID' })
+  @ApiResponse({ status: 200, description: 'Post archived successfully', type: PostResponseDto })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Post not found' })
+  @ApiResponse({ status: 409, description: 'Post cannot be archived from its current status' })
   async archive(
     @Param("id") id: string,
     @CurrentUser("id") userId: string,
@@ -173,6 +212,13 @@ export class PostsController {
   @UseGuards(JwtAuthGuard)
   @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete a post' })
+  @ApiParam({ name: 'id', description: 'Post ID' })
+  @ApiResponse({ status: 204, description: 'Post deleted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'Post not found' })
+  @ApiResponse({ status: 409, description: 'Post cannot be deleted from its current status' })
   async delete(
     @Param("id") id: string,
     @CurrentUser("id") userId: string,
