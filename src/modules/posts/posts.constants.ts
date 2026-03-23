@@ -1,0 +1,1 @@
+export const POST_REPOSITORY_TOKEN = Symbol('POST_REPOSITORY');
