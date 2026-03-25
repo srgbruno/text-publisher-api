@@ -7,11 +7,12 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id          String   @id @default(uuid())
+  email       String   @unique
   passwordHash String
-  createdAt    DateTime @default(now())
-  posts        Post[]
+  displayName String?
+  createdAt   DateTime @default(now())
+  posts       Post[]
 }
 
 enum PostStatus {

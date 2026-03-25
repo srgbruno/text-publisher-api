@@ -8,6 +8,7 @@ import { EmailAlreadyInUseError } from '../errors/email-already-in-use.error';
 export type RegisterUserInput = {
   email: string;
   password: string;
+  displayName?: string;
 };
 
 @Injectable()
@@ -24,7 +25,7 @@ export class RegisterUserUseCase {
     if (existing) throw new EmailAlreadyInUseError(email);
 
     const passwordHash = await this.passwordHasher.hash(input.password);
-    return this.userRepository.create({ email, passwordHash });
+    return this.userRepository.create({ email, passwordHash, displayName: input.displayName });
   }
 }
 

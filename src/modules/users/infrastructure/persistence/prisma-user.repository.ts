@@ -13,7 +13,7 @@ export class PrismaUserRepository implements UserRepository {
     });
 
     if (!row) return null;
-    return new User(row.id, row.email, row.passwordHash, row.createdAt);
+    return new User(row.id, row.email, row.passwordHash, row.createdAt, row.displayName);
   }
 
   async findById(id: string): Promise<User | null> {
@@ -22,18 +22,19 @@ export class PrismaUserRepository implements UserRepository {
     });
 
     if (!row) return null;
-    return new User(row.id, row.email, row.passwordHash, row.createdAt);
+    return new User(row.id, row.email, row.passwordHash, row.createdAt, row.displayName);
   }
 
-  async create(params: { email: string; passwordHash: string }): Promise<User> {
+  async create(params: { email: string; passwordHash: string; displayName?: string }): Promise<User> {
     const row = await this.prisma.client.user.create({
       data: {
         email: params.email,
         passwordHash: params.passwordHash,
+        displayName: params.displayName,
       },
     });
 
-    return new User(row.id, row.email, row.passwordHash, row.createdAt);
+    return new User(row.id, row.email, row.passwordHash, row.createdAt, row.displayName);
   }
 }
 
