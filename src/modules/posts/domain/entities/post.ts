@@ -1,5 +1,11 @@
 export type PostStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 
+export interface PostAuthor {
+  id: string;
+  email: string;
+  displayName: string | null;
+}
+
 export class Post {
   constructor(
     public readonly id: string,
@@ -9,5 +15,6 @@ export class Post {
     public readonly createdAt: Date,
     public readonly updatedAt: Date,
     public readonly publishedAt: Date | null,
+    public readonly author?: PostAuthor,
   ) {}
 }

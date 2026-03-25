@@ -80,11 +80,23 @@ export class PrismaPostRepository implements PostRepository {
         orderBy: { publishedAt: 'desc' },
         skip,
         take: pagination.limit,
+        include: { author: true },
       }),
     ]);
 
     return {
-      data: rows.map((r: any) => this.toEntity(r)),
+      data: rows.map((r: any) =>
+        new Post(
+          r.id,
+          r.authorId,
+          r.content,
+          r.status as PostStatus,
+          r.createdAt,
+          r.updatedAt,
+          r.publishedAt ?? null,
+          { id: r.author.id, email: r.author.email, displayName: r.author.displayName },
+        ),
+      ),
       total,
       page: pagination.page,
       limit: pagination.limit,
