@@ -34,6 +34,7 @@ import { ArchivePostUseCase } from "../../application/use-cases/archive-post.use
 import { DeletePostUseCase } from "../../application/use-cases/delete-post.usecase";
 import { PostNotFoundError } from "../../application/errors/post-not-found.error";
 import { PostInvalidStatusTransitionError } from "../../application/errors/post-invalid-status-transition.error";
+import { PostsGateway } from "../gateways/posts.gateway";
 
 @ApiTags("Posts")
 @Controller("posts")
@@ -47,6 +48,7 @@ export class PostsController {
     private readonly publishPostUseCase: PublishPostUseCase,
     private readonly archivePostUseCase: ArchivePostUseCase,
     private readonly deletePostUseCase: DeletePostUseCase,
+    private readonly postsGateway: PostsGateway,
   ) {}
 
   @UseGuards(JwtAuthGuard)
@@ -65,7 +67,11 @@ export class PostsController {
       content: dto.content,
       publish: dto.publish,
     });
-    return PostResponseDto.from(post);
+    const responseDto = PostResponseDto.from(post);
+    if (post.status === 'PUBLISHED') {
+      this.postsGateway.notifyPostPublished(responseDto);
+    }
+    return responseDto;
   }
 
   @Get()
@@ -171,7 +177,9 @@ export class PostsController {
         postId: id,
         authorId: userId,
       });
-      return PostResponseDto.from(post);
+      const dto = PostResponseDto.from(post);
+      this.postsGateway.notifyPostPublished(dto);
+      return dto;
     } catch (err) {
       if (err instanceof PostNotFoundError)
         throw new NotFoundException(err.message);

@@ -10,6 +10,7 @@ import { PublishPostUseCase } from './application/use-cases/publish-post.usecase
 import { ArchivePostUseCase } from './application/use-cases/archive-post.usecase';
 import { DeletePostUseCase } from './application/use-cases/delete-post.usecase';
 import { PostsController } from './presentation/controllers/posts.controller';
+import { PostsGateway } from './presentation/gateways/posts.gateway';
 
 @Module({
   providers: [
@@ -25,6 +26,7 @@ import { PostsController } from './presentation/controllers/posts.controller';
     PublishPostUseCase,
     ArchivePostUseCase,
     DeletePostUseCase,
+    PostsGateway,
   ],
   controllers: [PostsController],
 })
